@@ -159,6 +159,8 @@ Measurements are created using Custom Fields. You can therefore specify the unit
 
 == Upgrade Notice ==
 
+10.20.5: Security update. Fixes missing permission checks in several AJAX requests. All users should update.
+
 10.17: New feature: Expanded [wt-if] shortcodes to include comparison modes.
 
 == Changelog ==
