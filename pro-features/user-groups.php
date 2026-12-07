@@ -669,6 +669,8 @@ function ws_ls_ajax_groups_get(){
 
 	check_ajax_referer( 'ws-ls-user-tables', 'security' );
 
+	ws_ls_ajax_require_admin();
+
 	$table_id = ws_ls_post_value('table_id');
 
 	if ( $cache = ws_ls_cache_user_get( 'groups', $table_id ) ) {
@@ -716,6 +718,8 @@ add_action( 'wp_ajax_get_groups', 'ws_ls_ajax_groups_get' );
 function ws_ls_ajax_groups_users_get(){
 
 	check_ajax_referer( 'ws-ls-user-tables', 'security' );
+
+	ws_ls_ajax_require_admin();
 
 	$table_id               	= ws_ls_post_value( 'table_id' );
 	$group_id               	= ws_ls_post_value( 'group_id' );
@@ -856,6 +860,8 @@ function ws_ls_ajax_groups_delete() {
 
 	check_ajax_referer( 'ws-ls-user-tables', 'security' );
 
+	ws_ls_ajax_require_admin();
+
 	$id = ws_ls_get_numeric_post_value('id');
 
 	if ( false === empty( $id ) ) {
@@ -882,6 +888,8 @@ function ws_ls_ajax_groups_users_delete() {
     }
 
     check_ajax_referer( 'ws-ls-user-tables', 'security' );
+
+    ws_ls_ajax_require_admin();
 
     $id = ws_ls_get_numeric_post_value('id');
 

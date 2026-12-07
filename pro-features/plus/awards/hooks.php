@@ -366,6 +366,8 @@ function ws_ls_awards_ajax_list() {
 
 	check_ajax_referer( 'ws-ls-user-tables', 'security' );
 
+	ws_ls_ajax_require_admin();
+
 	$columns = [
 		[ 'name' => 'id', 'title' => 'ID', 'visible'=> false, 'type' => 'number' ],
 		[ 'name' => 'title', 'title' => esc_html__('Title', WE_LS_SLUG), 'visible'=> true, 'type' => 'text' ],
@@ -429,6 +431,8 @@ function ws_ls_award_ajax_delete() {
 	}
 
 	check_ajax_referer( 'ws-ls-user-tables', 'security' );
+
+	ws_ls_ajax_require_admin();
 
 	$id = ws_ls_get_numeric_post_value('id');
 

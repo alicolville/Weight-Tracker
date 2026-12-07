@@ -22,6 +22,10 @@ function ws_ls_export_ajax_process() {
 
 	check_ajax_referer( 'ws-ls-nonce', 'security' );
 
+	if ( false === ws_ls_permission_check_export_delete() ) {
+		wp_send_json_error( 'Forbidden', 403 );
+	}
+
 	$return = [ 'continue' => true, 'error' => false, 'message' => '', 'percentage' => 0, 'url' => '' ];
 	$id     = ws_ls_post_value( 'id' );
 

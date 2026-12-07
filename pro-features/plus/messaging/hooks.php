@@ -9,6 +9,8 @@ function ws_ls_note_ajax_add() {
 
 	check_ajax_referer( 'ws-ls-add-note', 'security' );
 
+	ws_ls_ajax_require_admin();
+
 	$user_id            = ws_ls_post_value('user-id' );
 	$note               = ws_ls_post_value('note' );
 	$visible_to_user    = ws_ls_post_value_to_bool('visible-to-user' );
@@ -52,6 +54,8 @@ add_action( 'wp_ajax_ws_ls_add_note', 'ws_ls_note_ajax_add' );
 function ws_ls_note_ajax_delete() {
 
 	check_ajax_referer( 'ws-ls-delete-note', 'security' );
+
+	ws_ls_ajax_require_admin();
 
 	$note_id = ws_ls_post_value('id' );
 

@@ -94,6 +94,8 @@ function ws_ls_challenges_ajax_process() {
 
     check_ajax_referer( 'process-challenges', 'security' );
 
+    ws_ls_ajax_require_admin();
+
     $process = ws_ls_challenges_process();
 
     wp_send_json( $process );

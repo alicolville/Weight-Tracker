@@ -85,6 +85,8 @@ function ws_ls_meta_fields_ajax_list() {
 
     check_ajax_referer( 'ws-ls-user-tables', 'security' );
 
+    ws_ls_ajax_require_admin();
+
     $columns = [
                     [ 'name' => 'id', 'title' => 'ID', 'visible'=> true, 'type' => 'number' ],
                     [ 'name' => 'field_name', 'title' => esc_html__('Field / Question', WE_LS_SLUG), 'visible'=> true, 'type' => 'text' ],
@@ -124,6 +126,8 @@ Get Groups
 function ws_ls_meta_fields_ajax_custom_field_groups_get(){
 
 	check_ajax_referer( 'ws-ls-user-tables', 'security' );
+
+	ws_ls_ajax_require_admin();
 
 	$table_id = ws_ls_post_value('table_id' );
 
@@ -170,6 +174,8 @@ function ws_ls_ajax_meta_fields_groups_delete() {
 
 	check_ajax_referer( 'ws-ls-user-tables', 'security' );
 
+	ws_ls_ajax_require_admin();
+
 	$id = ws_ls_get_numeric_post_value('id');
 
 	if ( false === empty( $id ) ) {
@@ -196,6 +202,8 @@ function ws_ls_meta_fields_ajax_delete() {
     }
 
     check_ajax_referer( 'ws-ls-user-tables', 'security' );
+
+    ws_ls_ajax_require_admin();
 
     $id = ws_ls_get_numeric_post_value('id');
 

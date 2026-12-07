@@ -3,7 +3,7 @@ Contributors: aliakro
 Tags: weight,tracker,chart,history,macronutrient
 Requires at least: 6.0
 Tested up to: 6.9.4
-Stable tag: 10.20.4
+Stable tag: 10.20.5
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -159,11 +159,18 @@ Measurements are created using Custom Fields. You can therefore specify the unit
 
 == Upgrade Notice ==
 
+10.20.5: Security update. Fixes missing permission checks in several AJAX requests. All users should update.
+
 10.17: New feature: Expanded [wt-if] shortcodes to include comparison modes.
 
 == Changelog ==
 
 ! Remember to update Release.json
+
+= 10.20.5 =
+
+* Security: Fixed missing authorisation checks in several AJAX handlers. Logged-in members could request other users' weight history, notes and targets, list user accounts, or delete other users' data. Members are now restricted to their own data and administrative actions require an administrator. Update recommended.
+* Thank you to kta1kri (https://github.com/kta1kri) for responsibly reporting this issue.
 
 = 10.20.4 =
 
