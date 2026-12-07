@@ -11,7 +11,9 @@ function ws_ls_clear_target_callback() {
 
    	check_ajax_referer( 'ws-ls-nonce', 'security' );
 
-  	$user_id = ws_ls_post_value('user-id');
+  	$user_id = ws_ls_ajax_resolve_user_id( ws_ls_post_value('user-id') );
+
+	ws_ls_ajax_require_admin_or_self( $user_id );
 
 	if( ws_ls_db_target_delete( $user_id ) ){
 		wp_send_json(1);
@@ -29,6 +31,16 @@ function ws_ls_delete_notification_callback() {
 	check_ajax_referer( 'ws-ls-nonce', 'security' );
 
 	$notification_id = ws_ls_post_value('notification-id');
+
+	// Members may only delete their own notifications.
+	if ( false === ws_ls_ajax_is_admin() ) {
+
+		$notification = ( true === function_exists( 'ws_ls_messaging_db_get' ) ) ? ws_ls_messaging_db_get( $notification_id ) : NULL;
+
+		if ( true === empty( $notification[ 'to' ] ) || (int) $notification[ 'to' ] !== get_current_user_id() ) {
+			wp_send_json_error( 'Forbidden', 403 );
+		}
+	}
 
 	// Messaging/notifications are a Premium feature.
 	wp_send_json( ( true === function_exists( 'ws_ls_messaging_db_delete' ) ) ? ws_ls_messaging_db_delete( $notification_id, true ) : false );
@@ -100,7 +112,7 @@ function ws_ls_get_table_data() {
 
 	// Filter?
 	$max_entries                        = ws_ls_get_numeric_post_value('max_entries');
-	$user_id                            = ws_ls_get_numeric_post_value('user_id');
+	$user_id                            = ws_ls_ajax_resolve_user_id( ws_ls_get_numeric_post_value('user_id') );
 	$week_number                        = ws_ls_get_numeric_post_value('week');
 	$table_id                           = ws_ls_post_value('table_id');
 	$small_width                        = ws_ls_post_value_to_bool( 'small_width' );
@@ -109,13 +121,18 @@ function ws_ls_get_table_data() {
 	$enable_notes                       = ws_ls_post_value_to_bool( 'enable-notes' );
 	$enable_meta                        = ws_ls_post_value_to_bool( 'enable-meta-fields' );
 	$enable_weight                      = ws_ls_post_value_to_bool( 'enable-weight' );
-	$ws_ls_request_from_admin_screen    = ws_ls_post_value_to_bool( 'in-admin' );
+	$ws_ls_request_from_admin_screen    = ( true === ws_ls_ajax_is_admin() ) ? ws_ls_post_value_to_bool( 'in-admin' ) : false;
 	$bmi_format                         = ws_ls_post_value('bmi-format', 'label' );
 	$custom_field_col_size              = ws_ls_post_value('custom-field-col-size' );
 	$custom_field_groups                = ws_ls_post_value('custom-field-groups' );
 	$custom_field_slugs                 = ws_ls_post_value('custom-field-slugs' );
 	$custom_field_restrict_rows         = ws_ls_post_value('custom-field-restrict-rows' );
 	$custom_field_value_exists          = '';
+
+	// Only admins can ever see "all users" (user ID of 0). Anyone else without a valid user is refused.
+	if ( empty( $user_id ) && false === ws_ls_ajax_is_admin() ) {
+		wp_send_json_error( 'Forbidden', 403 );
+	}
 
 	// If we have a user ID and we're in admin then hide the name from the user entry page
 	if ( true === ws_ls_datatable_is_user_profile() ) {
@@ -154,7 +171,10 @@ function ws_ls_footable_delete_entry() {
 	check_ajax_referer( 'ws-ls-user-tables', 'security' );
 
 	$row_id  = ws_ls_post_value_numeric( 'row_id' );
-	$user_id = ws_ls_post_value_numeric( 'user_id' );
+	$user_id = ws_ls_ajax_resolve_user_id( ws_ls_post_value_numeric( 'user_id' ) );
+
+	// Members can only delete their own entries (ws_ls_db_entry_delete matches on both row and user).
+	ws_ls_ajax_require_admin_or_self( $user_id );
 
 	// IF we have valid inputs, try and delete from DB.
 	if ( false !== $row_id
@@ -175,6 +195,8 @@ add_action( 'wp_ajax_delete_entry', 'ws_ls_footable_delete_entry' );
 function ws_ls_ajax_get_errors(){
 
 	check_ajax_referer( 'ws-ls-user-tables', 'security' );
+
+	ws_ls_ajax_require_admin();
 
 	$table_id = ws_ls_post_value('table_id');
 
@@ -202,6 +224,8 @@ function ws_ls_ajax_postbox_value() {
 
 	check_ajax_referer( 'ws-ls-nonce', 'security' );
 
+	ws_ls_ajax_require_admin();
+
 	$postbox_id = ws_ls_post_value('id' );
 	$key        = ws_ls_post_value('key' );
 	$value      = ws_ls_post_value('value' );
@@ -218,7 +242,7 @@ function ws_ls_ajax_get_entry_for_date() {
 
 	check_ajax_referer( 'ws-ls-nonce', 'security' );
 
-	$user_id = ws_ls_post_value('user-id' );
+	$user_id = ws_ls_ajax_resolve_user_id( ws_ls_post_value('user-id' ) );
 
 	if ( true === empty( $user_id ) ) {
 		wp_send_json( NULL );
@@ -250,6 +274,9 @@ add_action( 'wp_ajax_ws_ls_get_entry_for_date', 'ws_ls_ajax_get_entry_for_date' 
 function ws_ls_ajax_user_search() {
 
 	check_ajax_referer( 'ws-ls-nonce', 'security' );
+
+	// Exposes every account's name and email - admins only.
+	ws_ls_ajax_require_admin();
 
 	$search = ws_ls_post_value('search' );
 

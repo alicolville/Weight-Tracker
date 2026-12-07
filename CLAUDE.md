@@ -17,12 +17,14 @@ Prerequisites for running tests:
 
 ```bash
 cd wp-content/plugins/Weight-Tracker   # package.json / node_modules live here
-npx playwright test                    # run the whole suite (auto-discovers playwright/playwright.config.js)
-npx playwright test shortcode.wt-bmi.test.ts        # one file
-npx playwright test -g "shows numeric BMI"          # one test by name (matches across files)
-npx playwright test --headed --debug               # step through interactively
-npx playwright show-report                          # view the last HTML report
+npx playwright test -c playwright/playwright.config.js                              # run the whole suite
+npx playwright test -c playwright/playwright.config.js shortcode.wt-bmi.test.ts     # one file
+npx playwright test -c playwright/playwright.config.js -g "shows numeric BMI"       # one test by name (matches across files)
+npx playwright test -c playwright/playwright.config.js --headed --debug             # step through interactively
+npx playwright show-report                                                          # view the last HTML report
 ```
+
+**Always pass `-c playwright/playwright.config.js`.** The config lives in `playwright/`, not the repo root, so a bare `npx playwright test` does NOT find it: no `auth` project runs, no `storageState` is loaded, and every test runs logged out (a wave of "locator not found" failures that looks like a regression but isn't).
 
 The suite is configured with `workers: 1` (`playwright/playwright.config.js`) — tests share one WordPress user's data and are not safe to parallelize. Tests are grouped with `test.describe.configure({ mode: 'serial' })` for the same reason. An `auth` project (`wp.auth.ts`, matched by `*.auth.ts`) runs first and every other test project depends on it for `storageState`.
 

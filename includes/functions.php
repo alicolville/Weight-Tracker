@@ -2015,6 +2015,56 @@ function ws_ls_permission_role() {
 }
 
 /**
+ * Is the current user a plugin administrator (i.e. allowed to view/manage other users' data)?
+ * Used to authorise AJAX requests. Nonces only prove a request came from a logged in page - they are not authorisation.
+ * @return bool
+ */
+function ws_ls_ajax_is_admin() {
+	return is_user_logged_in() && current_user_can( ws_ls_permission_role() );
+}
+
+/**
+ * Resolve the user ID an AJAX request is allowed to act on.
+ *
+ * Admins may act on any posted user ID (0 / empty is returned as 0, meaning "all users" - only valid in admin contexts).
+ * Everybody else is always pinned to themselves, regardless of what was posted.
+ *
+ * @param mixed $requested_user_id
+ * @return int
+ */
+function ws_ls_ajax_resolve_user_id( $requested_user_id = NULL ) {
+
+	if ( false === is_user_logged_in() ) {
+		return 0;
+	}
+
+	if ( true === ws_ls_ajax_is_admin() ) {
+		return ( true === is_numeric( $requested_user_id ) ) ? (int) $requested_user_id : 0;
+	}
+
+	return get_current_user_id();
+}
+
+/**
+ * Terminate an AJAX request with a 403 unless the current user is a plugin administrator.
+ */
+function ws_ls_ajax_require_admin() {
+	if ( false === ws_ls_ajax_is_admin() ) {
+		wp_send_json_error( 'Forbidden', 403 );
+	}
+}
+
+/**
+ * Terminate an AJAX request with a 403 unless the current user is an admin or the given user ID is their own.
+ * @param int $user_id
+ */
+function ws_ls_ajax_require_admin_or_self( $user_id ) {
+	if ( false === ws_ls_ajax_is_admin() && ( empty( $user_id ) || (int) $user_id !== get_current_user_id() ) ) {
+		wp_send_json_error( 'Forbidden', 403 );
+	}
+}
+
+/**
  * Fetch Premium license price. This is just marketing/pricing display (works
  * the same whether or not this site has a license), used by both the free
  * plugin's own "Upgrade" page and the Premium plugin's "Your License" page -

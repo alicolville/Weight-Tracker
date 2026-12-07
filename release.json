@@ -1,8 +1,8 @@
 {
     "name" : "Weight Tracker",
-    "version" : "10.20.4",
+    "version" : "10.20.5",
     "download_url" : "https://weighttracker.yeken.uk/downloads/weight-tracker/weight-tracker.zip",
     "sections" : {
-        "description" : "Maintenance: Updated and tested to WP version 6.9.4."
+        "description" : "Security: fixed missing authorisation checks in several AJAX handlers that let logged-in members access other users' data. Update recommended."
     }
 }
