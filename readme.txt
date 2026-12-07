@@ -170,6 +170,7 @@ Measurements are created using Custom Fields. You can therefore specify the unit
 = 10.20.5 =
 
 * Security: Fixed missing authorisation checks in several AJAX handlers. Logged-in members could request other users' weight history, notes and targets, list user accounts, or delete other users' data. Members are now restricted to their own data and administrative actions require an administrator. Update recommended.
+* Thank you to kta1kri (https://github.com/kta1kri) for responsibly reporting this issue.
 
 = 10.20.4 =
 
